@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Logic Hunter</title>
+
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(to right,#0b2b4c,#001933);
+    color:white;
+    text-align:center;
+}
+
+.container{ margin-top:70px; }
+
+button{
+    padding:12px 35px;
+    margin:6px;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.menu-btn{
+    background:#7f8fbf;
+    color:white;
+}
+
+.name-btn{
+    width:260px;
+    background:white;
+    color:black;
+    position:relative;
+}
+
+.selected{ background:#5B92D9 !important; }
+
+.checkmark{
+    position:absolute;
+    right:10px;
+    top:6px;
+    font-weight:bold;
+    color:green;
+}
+
+.correct{ border:3px solid lime; }
+.wrong{ border:3px solid red; }
+
+.modal{
+    position:fixed;
+    top:0; left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.6);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-content{
+    background:white;
+    color:black;
+    padding:30px;
+    border-radius:15px;
+    width:300px;
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="menu">
+    <h1>LOGIC HUNTER</h1>
+    <button class="menu-btn" onclick="openPage('bukti1')">Bukti 1</button><br>
+    <button class="menu-btn" onclick="openPage('bukti2')">Bukti 2</button><br>
+    <button class="menu-btn" onclick="openPage('bukti3')">Bukti 3</button><br>
+    <button class="menu-btn" onclick="openPage('bukti4')">Bukti 4</button><br>
+    <button class="menu-btn" onclick="openPage('answer')">Answer</button>
+</div>
+
+<div class="container" id="game" style="display:none;">
+    <h2 id="title"></h2>
+    <div id="names"></div>
+    <br>
+    <button onclick="submitAnswer()">Submit</button>
+    <button onclick="backMenu()">Back</button>
+</div>
+
+<div class="modal" id="popup">
+    <div class="modal-content">
+        <h3 id="resultText"></h3>
+        <button onclick="closePopup()">OK</button>
+    </div>
+</div>
+
+<script>
+
+const names = [
+"Johan","Aizen","Kaido","Yagami","Orochimaru",
+"Makima","Harry","Chris","Hisoka","Ryan",
+"Madara","Tomura","Louis","Sukuna","Lucky",
+"Muzan","William","Al Capone","Doflamingo","Mahito"
+];
+
+// daftar yang SALAH jika dipilih
+const rules = {
+bukti1: ["Ryan","Louis","Lucky","William","Al Capone"],
+bukti2: ["Johan","Aizen","Orochimaru","Chris","Doflamingo"],
+bukti3: ["Kaido","Harry","Madara","Sukuna","Mahito"],
+bukti4: ["Johan","Yagami","Sukuna","Muzan"],
+answer: names.filter(n => !["Makima","Hisoka","Tomura"].includes(n))
+};
+
+let currentPage="";
+let selected=[];
+
+function openPage(page){
+    currentPage=page;
+    selected=[];
+    document.getElementById("menu").style.display="none";
+    document.getElementById("game").style.display="block";
+    document.getElementById("title").innerText=page.toUpperCase();
+    renderNames();
+}
+
+function backMenu(){
+    document.getElementById("menu").style.display="block";
+    document.getElementById("game").style.display="none";
+}
+
+function renderNames(){
+    const container=document.getElementById("names");
+    container.innerHTML="";
+    names.forEach(name=>{
+        const btn=document.createElement("button");
+        btn.className="name-btn";
+        btn.textContent=name;
+        btn.onclick=()=>toggleSelect(name,btn);
+        container.appendChild(btn);
+        container.appendChild(document.createElement("br"));
+    });
+}
+
+function toggleSelect(name,btn){
+    if(selected.includes(name)){
+        selected=selected.filter(n=>n!==name);
+        btn.classList.remove("selected");
+        btn.innerHTML=name;
+    }else{
+        selected.push(name);
+        btn.classList.add("selected");
+        btn.innerHTML=name+" <span class='checkmark'>✔</span>";
+    }
+}
+
+function submitAnswer(){
+
+    const wrongList=rules[currentPage];
+    const buttons=document.querySelectorAll(".name-btn");
+    let mistake=0;
+
+    buttons.forEach(btn=>{
+        btn.classList.remove("correct","wrong");
+
+        const name = btn.textContent.replace("✔","").trim();
+        const isSelected = selected.includes(name);
+
+        if(isSelected){
+
+            if(wrongList.includes(name)){
+                btn.classList.add("wrong");
+                mistake++;
+            }else{
+                btn.classList.add("correct");
+            }
+        }
+    });
+
+    if(mistake>0){
+        showPopup("❌ Ada "+mistake+" pilihan yang SALAH!");
+    }else{
+        showPopup("✅ Semua pilihan kamu BENAR! Pastikan di Bukti selain 4 adalah 15 orang ya bes!");
+    }
+}
+
+function showPopup(text){
+    document.getElementById("resultText").innerText=text;
+    document.getElementById("popup").style.display="flex";
+}
+
+function closePopup(){
+    document.getElementById("popup").style.display="none";
+}
+
+</script>
+
+</body>
+</html>
